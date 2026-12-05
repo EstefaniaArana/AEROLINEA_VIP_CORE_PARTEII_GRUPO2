@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="MoldeMVC_Core/MoldeMVC_Core.csproj" />
+  <Folder Name="/Pruebas/">
+    <Project Path="Pruebas/AerolineaVIP.Pruebas/AerolineaVIP.Pruebas.csproj" />
+  </Folder>
+</Solution>

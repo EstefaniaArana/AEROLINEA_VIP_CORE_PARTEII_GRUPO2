@@ -1,0 +1,37 @@
+@model Asignacion
+@{
+    ViewData["Title"] = "Constancia de check-in";
+    var reserva = (Reserva)ViewBag.Reserva;
+    var emisor = ViewBag.Emisor as DatosEmisor;
+}
+
+@* MOD-08: constancia de check-in (imprimir o guardar como PDF desde el navegador). No es un pase de abordar. *@
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex justify-content-between">
+            <div>
+                <h1 class="h4">@(emisor?.NombreComercial ?? "Aerolínea VIP")</h1>
+                <p class="mb-0 small">@emisor?.Identificacion · @emisor?.Direccion</p>
+            </div>
+            <div class="text-end">
+                <h2 class="h5">Constancia de check-in</h2>
+                <p class="mb-0">Reserva <strong>@reserva.CodigoReserva</strong><br />@Model.CheckIn!.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</p>
+                <span class="badge @Reloj.ClaseEstado(Model.CheckIn.Estado)">@Reloj.Bonito(Model.CheckIn.Estado)</span>
+            </div>
+        </div>
+        <hr />
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Pasajero</dt><dd class="col-sm-9">@Model.Pasajero?.NombreCompleto</dd>
+            <dt class="col-sm-3">Documento</dt><dd class="col-sm-9">@Model.Pasajero?.DocumentoTexto</dd>
+            <dt class="col-sm-3">Vuelo</dt><dd class="col-sm-9">@Model.Vuelo?.Codigo · @Model.Vuelo?.CiudadesTexto</dd>
+            <dt class="col-sm-3">Fecha y horario</dt><dd class="col-sm-9">@Model.Vuelo?.DiaTexto @Model.Vuelo?.FechaTexto · @Model.Vuelo?.HorarioTexto</dd>
+            <dt class="col-sm-3">Asiento</dt><dd class="col-sm-9">@Model.AsientoTexto</dd>
+            <dt class="col-sm-3">Aeronave</dt><dd class="col-sm-9">@Model.Vuelo?.AeronaveTexto</dd>
+        </dl>
+        <p class="small text-muted mt-3 mb-0">Documento académico: confirma el registro del check-in y no sustituye al pase de abordar. @emisor?.LeyendaComprobante</p>
+    </div>
+</div>
+<div class="mt-3 no-imprimir">
+    <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir o guardar</button>
+    <a asp-action="Index" class="btn btn-link">Regresar</a>
+</div>

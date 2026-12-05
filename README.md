@@ -1,23 +1,12 @@
 # Aerolínea VIP · ASP.NET Core 9 (asíncrono) · SQL Server + MongoDB
 Primera entrega — Segundo Parcial · Grupo 02 · Desarrollo Web (ESPE)
 
-Monolito MVC sobre **MoldeMVC_Core**: Controllers / Data / Models / Views / wwwroot. Sin ViewModels, DTOs, Services ni Repositories.
 
 | Motor | Base | Qué guarda |
 |---|---|---|
 | SQL Server | `AerolineaCore_Identity` | Solo Identity: AspNetUsers, AspNetRoles, AspNetUserRoles… |
 | MongoDB | `AerolineaVIP_MongoBD` | catalogos, aeropuertos, rutas, aeronaves, vuelos, pasajeros, itinerarios, reservas, asignaciones, compras, datosEmisor |
 
-## 1. Cómo ejecutar
-1. MongoDB (si la base aún no está cargada), en `database/`:
-   ```
-   mongosh --file 01_Estructura_AerolineaVIP_Mongo.js
-   mongosh --file 02_Datos_AerolineaVIP_Mongo.js
-   ```
-2. SQL Server: abrir `database/Core_AerolineaVipIdentity.sql` en SSMS y ejecutar (F5). Es opcional: al arrancar, `Program.cs` aplica la migración de Identity si faltan tablas.
-3. Abrir `MoldeMVC_Core.slnx` > Compilar > Recompilar solución (restaura `MongoDB.Driver` y `Microsoft.AspNetCore.Authentication.Google`).
-4. F5 con el perfil **http**.
-5. Como los vuelos de los scripts (oct/nov 2026) ya pasaron: entrar como `admin` > Administración > Vuelos > **Crear programación** (genera 7 días de vuelos respetando días y horarios de cada frecuencia). Luego buscar vuelos y reservar.
 
 ### Usuarios creados por código (Data/InicializadorIdentity.cs)
 | Usuario | Contraseña | Rol |
@@ -46,47 +35,7 @@ Las claves NO van en appsettings.json. Clic derecho en el proyecto > **Administr
 ```
 En Google Cloud Console > Credenciales > ID de cliente OAuth (Aplicación web), URI de redirección: `http://localhost:5096/signin-google`. Sin claves, la app funciona igual y el botón no aparece. Las cuentas nuevas por Google entran con el rol **Pasajero**.
 
-## 4. MongoDB sin atributos Bson
-Los Models no tienen `[BsonId]`, `[BsonRepresentation]`, `[BsonIgnore]` ni `[BsonIgnoreExtraElements]`. El mapeo está en `Data/AerolineaMongoContext.cs` con **convenciones**:
-- `CamelCaseElementNameConvention`: `FechaOperacion` ⇄ `fechaOperacion`.
-- `IgnoreExtraElementsConvention(true)`.
-- `ObjectIdComoTextoConvention`: `Id` y todo `*Id` string ⇄ ObjectId (menos `UsuarioId`, que es el Id de AspNetUsers).
-- Lo calculado vive en propiedades de solo lectura y campos privados de las clases parciales `*_Calculos.cs`: MongoDB no los guarda.
-
-## 5. Models: entidad + parciales
-| Archivo | Contenido |
-|---|---|
-| `Pasajero.cs` | Entidad (`public partial class`) = documento de la colección |
-| `Pasajero_Validaciones.cs` | `[ModelMetadataType]` + clase Metadata con `[Required]`, `[DataType]`, `[Display]` + `IValidatableObject` (cédula) |
-| `Pasajero_Calculos.cs` | Reglas de negocio con Dictionary y LINQ (edad, viajes, normalizar) |
-
-Igual para Aeropuerto, Ruta, Aeronave, Vuelo, Itinerario, Reserva, Asignacion y Compra.
-Reglas clave: RT-01 (7 asientos), RT-02 (día de frecuencia), RT-03 (sin solapamiento), RF-017 (pasajero duplicado), RF-034 (idempotencia del pago), transiciones de estado de la reserva, expiración de 15 min, ventana de check-in 24 h a 1 h, compensación ante choque de asientos.
-
-## 6. Controlador nuevo (scaffolding)
-EF Scaffolding no sirve para MongoDB (no es DbContext). Se crea así: clic derecho en Controllers > Agregar > Clase… > `XController.cs`, se inyecta `AerolineaMongoContext` en el constructor y se escriben las acciones `async Task<IActionResult>` (Index/Details/Create/Edit/Delete). Para las vistas: clic derecho en la carpeta > Agregar > Vista… > **Vista de Razor** > plantilla (List, Create, Edit, Details, Delete) + clase de modelo (ej. `Pasajero`) **sin** contexto de datos. Para Identity (Login/Register) se usa Agregar > Nuevo elemento con scaffolding > Identidad.
-
-## 7. Entregables de la sección 4 (Instrucciones)
-| # | Entregable | Dónde |
-|---|---|---|
-| 1 | Home propio | Views/Home/Index |
-| 2-5 | Superusuario, administrador, roles y usuarios por código | Data/InicializadorIdentity.cs |
-| 6 | Asignación de roles por código | idem |
-| 7 | CRUD de tablas administrables | Aeropuerto, Ruta (+frecuencias), Aeronave, Vuelo, Itinerario, Pasajero |
-| 8 | Login con usuario y contraseña | Areas/Identity/Pages/Account/Login |
-| 9 | Registro con usuario, correo, contraseña y rol (validado en servidor) | Account/Register |
-| 10 | 21 interfaces | ver tabla 8 |
-| 11 | Mapa de navegación | _Layout (público / cliente / counter / administración) |
-| 12 | Dos bases de datos + scripts | database/ |
-| 13 | Login federado | Google (sección 3) |
-| 14 | Dashboard | Admin/Index |
-| 15 | Gestión de roles | Roles (CRUD + Asignar) |
-| 16 | Async en todo | todos los controladores y acceso a datos |
-
-## 8. Las 21 pantallas
-1 Home · 2 Login · 3 Registro · 4 ForgotPassword · 5 Vuelos/Buscar · 6 Vuelos/Resultados · 7 Vuelos/Disponibilidad · 8 Reservas/SeleccionAsiento · 9 Reservas/DatosPasajeros · 10 Reservas/Resumen · 11 Compras/Pagar · 12 Compras/Confirmacion · 13 Reservas/MisReservas · 14 Reservas/Gestionar · 15 CheckIn · 16 Comprobantes (Index/Ver) · 17 Admin (Dashboard) · 18 Vuelo + Itinerario · 19 Aeronave · 20 Usuarios + Pasajero + Reserva · 21 Reportes (con exportar CSV).
-
-## 9. Segunda entrega: pruebas (Fase 5)
+## 4 Segunda entrega: pruebas (Fase 5)
 - Carpeta `Pruebas/`: proyecto xUnit `AerolineaVIP.Pruebas`, matriz `MatrizCasosPrueba.md` y guía `Pruebas/README.md`.
 - Unitarias PU-01 a PU-08 sin base de datos; integración CP-001 a CP-032 contra copias de prueba de las dos bases.
 - Correcciones para cumplir las instrucciones de la segunda entrega: sin serialización (la reserva viaja en campos ocultos; los destinos se filtran con `data-origenes`), `public partial class Program` para `WebApplicationFactory`, logout con `method="post"`, ganador determinista ante dos reservas simultáneas del mismo asiento. El login federado funcional es Google (con Microsoft no se pudo iniciar sesión con el correo institucional; su código queda opcional y solo se activa si hay claves).
@@ -94,4 +43,4 @@ EF Scaffolding no sirve para MongoDB (no es DbContext). Se crea así: clic derec
 - Agregado para cumplir la segunda entrega: constancia de check-in en Comprobantes (MOD-08: comprobantes de compra **y** de check-in), edición de usuarios (MOD-10: CRUD de usuarios) y `[MetadataType]` junto a `[ModelMetadataType]` en las clases parciales de validación.
 
 ## 10. Fuera de esta entrega
-Auditoría, bloqueo avanzado de asientos, pruebas XUnit (segunda entrega), Fase 6 y validación QA.
+Auditoría, bloqueo avanzado de asientos, Fase 6 y validación QA.
